@@ -1,0 +1,103 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI选房系统</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero">
+        <p class="eyebrow">AI选房系统</p>
+        <h1>云璟 / 茂源云璞 AI推荐</h1>
+        <p class="intro">
+          当前版本只做筛选及推荐楼层，方便拆迁户做选择
+        </p>
+        <p class="hero-flow">面积筛选 → 条件筛选 → 选择楼栋 → 选择楼层 → 查看房源和户型</p>
+      </section>
+
+      <section class="panel">
+        <h2>1. 设置筛选条件</h2>
+        <form id="filters-form" class="filters">
+          <div class="group group-span-2">
+            <span class="group-title">面积模块（必选）</span>
+            <div id="area-options" class="choice-grid">
+              <button type="button" class="choice-chip" data-area-option="40">40㎡段</button>
+              <button type="button" class="choice-chip" data-area-option="60">60㎡段</button>
+              <button type="button" class="choice-chip" data-area-option="90">90㎡段</button>
+              <button type="button" class="choice-chip" data-area-option="110">110㎡段</button>
+              <button type="button" class="choice-chip" data-area-option="130">130㎡段</button>
+              <button type="button" class="choice-chip" data-area-option="150">150㎡段</button>
+              <button type="button" class="choice-chip" data-area-option="200">200㎡段</button>
+            </div>
+          </div>
+
+          <div class="group group-span-2">
+            <div class="group-title-row">
+              <span class="group-title">附加条件</span>
+              <span class="group-note">（想看对应面积的所有户型，可不选）</span>
+            </div>
+            <div class="toggle-grid">
+              <button type="button" id="toggle-west-sun" class="toggle-chip">无西晒</button>
+              <button type="button" id="toggle-good-view" class="toggle-chip">景观好</button>
+            </div>
+          </div>
+
+          <fieldset class="group group-span-2 radio-group">
+            <legend class="group-title">楼栋位置（非必选）</legend>
+            <div class="radio-row">
+              <label class="radio-option">
+                <input type="radio" name="position" value="内部" />
+                内部（内园）
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="position" value="边缘" />
+                边缘（沿街）
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="group group-span-2 actions-row">
+            <button type="submit">推荐楼栋</button>
+            <p id="filters-message" class="filters-message"></p>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>2. 推荐楼栋</h2>
+        <div id="building-hint" class="panel-hint"></div>
+        <div id="building-results" class="community-sections empty">请先提交筛选条件。</div>
+      </section>
+
+      <section class="panel">
+        <h2>3. 选择楼层</h2>
+        <div id="floor-results" class="floor-panel empty">请先选择推荐楼栋。</div>
+      </section>
+
+      <section class="panel">
+        <h2>4. 房源结果</h2>
+        <div id="house-results" class="house-list empty">请先选择楼层。</div>
+      </section>
+    </main>
+
+    <div id="image-modal" class="modal hidden">
+      <div class="modal-backdrop" data-close-modal="true"></div>
+      <div class="modal-content">
+        <div class="modal-toolbar">
+          <button type="button" class="modal-close" data-close-modal="true">关闭</button>
+          <div class="modal-zoom-controls">
+            <button type="button" id="modal-zoom-out" class="ghost-button">-</button>
+            <button type="button" id="modal-zoom-reset" class="ghost-button">重置</button>
+            <button type="button" id="modal-zoom-in" class="ghost-button">+</button>
+          </div>
+        </div>
+        <p class="modal-tip">双击图片可放大/还原，放大后可手指拖动查看细节</p>
+        <img id="modal-image" alt="放大查看" />
+      </div>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

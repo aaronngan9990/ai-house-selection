@@ -1,0 +1,15 @@
+{
+  "name": "house-selection-system",
+  "version": "0.1.0",
+  "private": true,
+  "description": "选房系统基础骨架：数据加载、楼栋筛选、楼层选择、房源展示",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "check": "node --check src/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
