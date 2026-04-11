@@ -354,6 +354,65 @@ button {
   align-items: start;
 }
 
+.same-floor-panel {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 249, 241, 0.9);
+}
+
+.same-floor-header {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.same-floor-header strong {
+  font-size: 14px;
+}
+
+.same-floor-header span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.same-floor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+}
+
+.same-floor-unit {
+  min-height: 84px;
+  padding: 10px;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  text-align: left;
+  color: var(--ink);
+  background: #fffdfa;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.same-floor-unit.is-current {
+  background: linear-gradient(180deg, rgba(175, 95, 45, 0.16) 0%, rgba(255, 249, 241, 1) 100%);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(175, 95, 45, 0.08);
+}
+
+.same-floor-unit-title {
+  font-weight: 700;
+}
+
+.same-floor-unit-meta {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 .image-placeholder,
 .empty,
 .loading {
@@ -674,6 +733,16 @@ button {
 
   .house-card {
     gap: 12px;
+  }
+
+  .same-floor-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .same-floor-unit {
+    min-height: 76px;
+    padding: 8px;
   }
 
   .modal-content {

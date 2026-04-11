@@ -17,6 +17,7 @@ const state = {
   floor: null,
   recommendedBuildings: [],
 };
+const houseCardPayloads = new Map();
 
 const filtersForm = document.getElementById("filters-form");
 const buildingResults = document.getElementById("building-results");
@@ -560,26 +561,99 @@ function renderHouses(houses) {
     return;
   }
 
+  houseCardPayloads.clear();
   houseResults.className = "house-list";
   houseResults.innerHTML = houses
-    .map(
-      (house) => `
-        <article class="house-card">
+      .map(
+        (house, index) => {
+          const sameFloorUnits = toArray(house.sameFloorUnits);
+          const cardId = `house-card-${index}`;
+          houseCardPayloads.set(cardId, sameFloorUnits);
+          const sameFloorMarkup = sameFloorUnits.length > 0
+            ? `
+              <section class="same-floor-panel">
+                <div class="same-floor-header">
+                  <strong>同栋单元信息</strong>
+                  <span>${house.buildingNo}共 ${sameFloorUnits.length} 个单元户型，点击单元可切换介绍和户型图</span>
+                </div>
+                <div class="same-floor-grid">
+                  ${sameFloorUnits
+                    .map((unitHouse, unitIndex) => `
+                        <button
+                          type="button"
+                          class="same-floor-unit${unitHouse.isCurrent ? " is-current" : ""}"
+                          data-house-card-id="${cardId}"
+                          data-unit-index="${unitIndex}"
+                        >
+                          <span class="same-floor-unit-title">${unitHouse.unit}</span>
+                          <span class="same-floor-unit-meta">${unitHouse.area.toFixed(2)}㎡</span>
+                          <span class="same-floor-unit-meta">${unitHouse.layout}户型</span>
+                          <span class="same-floor-unit-meta">适用 ${unitHouse.floorRangeText}</span>
+                        </button>
+                      `)
+                    .join("")}
+                </div>
+              </section>
+            `
+            : "";
+
+          return `
+        <article class="house-card" data-house-card-id="${cardId}">
           <div class="house-copy">
-            <p class="card-tag">${formatCommunityName(house.communityId)} ${house.buildingNo}${house.unit}</p>
-            <h3>${house.layout}户型 · ${house.area.toFixed(2)}㎡</h3>
-            <p>适用楼层：${house.floorRangeText}</p>
-            <p>${house.description}</p>
-            </div>
-            ${
-              house.floorPlanImageUrl
-              ? `<img src="${house.floorPlanImageUrl}" alt="${formatCommunityName(house.communityId)}${house.buildingNo}${house.unit}户型图" class="floor-plan-image" data-modal-image="${house.floorPlanImageUrl}" />`
-                : "<div class='image-placeholder'>暂无户型图</div>"
-            }
-          </article>
-        `
-    )
-    .join("");
+            <p class="card-tag js-house-tag">${formatCommunityName(house.communityId)} ${house.buildingNo}${house.unit}</p>
+            <h3 class="js-house-title">${house.layout}户型 · ${house.area.toFixed(2)}㎡</h3>
+            <p class="js-house-floor-range">适用楼层：${house.floorRangeText}</p>
+            <p class="js-house-description">${house.description}</p>
+            ${sameFloorMarkup}
+          </div>
+          ${
+            house.floorPlanImageUrl
+              ? `<img src="${house.floorPlanImageUrl}" alt="${formatCommunityName(house.communityId)}${house.buildingNo}${house.unit}户型图" class="floor-plan-image js-house-image" data-modal-image="${house.floorPlanImageUrl}" />`
+              : "<div class='image-placeholder'>暂无户型图</div>"
+          }
+        </article>
+          `;
+        }
+      )
+      .join("");
+
+  bindSameBuildingUnitCards();
+}
+
+function bindSameBuildingUnitCards() {
+  document.querySelectorAll("[data-house-card-id][data-unit-index]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const cardId = button.dataset.houseCardId;
+      const unitIndex = Number(button.dataset.unitIndex);
+      const units = houseCardPayloads.get(cardId) || [];
+      const unit = units[unitIndex];
+      const card = document.querySelector(`.house-card[data-house-card-id="${cardId}"]`);
+
+      if (!unit || !card) {
+        return;
+      }
+
+      updateHouseCard(card, unit, button);
+    });
+  });
+}
+
+function updateHouseCard(card, unit, activeButton) {
+  setText(card.querySelector(".js-house-tag"), `${formatCommunityName(unit.communityId)} ${unit.buildingNo}${unit.unit}`);
+  setText(card.querySelector(".js-house-title"), `${unit.layout}户型 · ${unit.area.toFixed(2)}㎡`);
+  setText(card.querySelector(".js-house-floor-range"), `适用楼层：${unit.floorRangeText}`);
+  setText(card.querySelector(".js-house-description"), unit.description);
+
+  const image = card.querySelector(".js-house-image");
+  if (image && unit.floorPlanImageUrl) {
+    image.src = unit.floorPlanImageUrl;
+    image.alt = `${formatCommunityName(unit.communityId)}${unit.buildingNo}${unit.unit}户型图`;
+    image.dataset.modalImage = unit.floorPlanImageUrl;
+  }
+
+  card.querySelectorAll("[data-unit-index]").forEach((unitButton) => {
+    unitButton.classList.toggle("is-current", unitButton === activeButton);
+  });
 }
 
 function getSelectedBuildingLabels() {

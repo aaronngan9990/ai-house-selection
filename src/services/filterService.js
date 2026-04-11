@@ -194,18 +194,60 @@ function getHousesForBuildingsAndFloor(dataset, rawFilters, buildingIds, floor, 
     return [];
   }
 
+  function getPreviewFloor(house) {
+    if (house.floors.includes(selectedFloor)) {
+      return selectedFloor;
+    }
+
+    return house.floors[0] ?? selectedFloor;
+  }
+
+  function buildBuildingUnitCards(currentHouse) {
+    const building = dataset.buildings.find((item) => item.id === currentHouse.buildingId);
+
+    return dataset.houses
+      .filter((house) => house.buildingId === currentHouse.buildingId)
+      .sort((a, b) => a.unit.localeCompare(b.unit, "zh-CN") || a.area - b.area)
+      .map((house) => {
+        const previewFloor = getPreviewFloor(house);
+
+        return {
+          id: house.id,
+          communityId: house.communityId,
+          communityName: house.communityName,
+          buildingNo: house.buildingNo,
+          unit: house.unit,
+          area: house.area,
+          layout: house.layout,
+          floorPlanImageUrl: house.floorPlanImageUrl,
+          floorRangeText: house.floorRangeText,
+          previewFloor,
+          isCurrent: house.id === currentHouse.id,
+          description: buildHouseDescription(
+            { ...house, selectedFloor: previewFloor },
+            building
+          ),
+        };
+      });
+  }
+
   return dataset.houses
     .filter((house) => houseIdSet.size > 0 ? houseIdSet.has(house.id) : idSet.has(house.buildingId))
     .filter((house) => house.floors.includes(selectedFloor))
     .filter((house) => houseIdSet.size > 0 ? true : houseMatchesFilters(house, filters))
-    .map((house) => ({
-      ...house,
-      selectedFloor,
-      description: buildHouseDescription(
-        { ...house, selectedFloor },
-        dataset.buildings.find((item) => item.id === house.buildingId)
-      ),
-    }))
+    .map((house) => {
+      const building = dataset.buildings.find((item) => item.id === house.buildingId);
+
+      return {
+        ...house,
+        selectedFloor,
+        sameFloorUnits: buildBuildingUnitCards(house),
+        description: buildHouseDescription(
+          { ...house, selectedFloor },
+          building
+        ),
+      };
+    })
     .sort((a, b) => a.area - b.area || a.unit.localeCompare(b.unit, "zh-CN"));
 }
 
